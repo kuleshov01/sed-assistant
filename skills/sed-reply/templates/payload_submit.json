@@ -1,0 +1,131 @@
+{
+  "Type": 1,
+  "FormID": "WPQ2",
+  "ListId": "e28c0a18-ff31-44ba-bf2e-718029b7a4e9",
+  "HandlerClass": "Eos.SharePoint.Common.FormSubmit.ProjectRecordFormHandler",
+  "formValues": [
+    {
+      "ErrorMessage": "",
+      "FieldName": "Title",
+      "FieldValue": "О направлении информации",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "Annotation",
+      "FieldValue": "",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "_x041f__x0440__x0438__x043c__x04",
+      "FieldValue": "",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "_x0414__x043b__x044f__x0020__x04",
+      "FieldValue": "0",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "OgrRasp",
+      "FieldValue": "0",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "ProjectDate",
+      "FieldValue": "29.05.2026",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "DocCategoryId",
+      "FieldValue": "3",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "DeliveryTypeId",
+      "FieldValue": "103",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "PriorityId",
+      "FieldValue": "0",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "documentKind",
+      "FieldValue": "0",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "OrgAddresseeLink",
+      "FieldValue": "",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "DeliverToEos",
+      "FieldValue": "[{\"IsGroup\":false,\"Photo\":null,\"JobTitle\":null,\"Surname\":\"Приемная Агентство по делам молодежи Сахалинской области\",\"Initials\":null,\"Key\":\"Приемная Агентство по делам молодежи Сахалинской области\",\"DisplayText\":\"Приемная Агентство по делам молодежи Сахалинской области\",\"IsResolved\":true,\"Description\":\"i:0#.w|aso\\\\reception.molodezh\",\"EntityType\":\"\",\"EntityGroupName\":\"\",\"HierarchyIdentifier\":null,\"EntityData\":{\"SPUserID\":\"9501\",\"DisplayName\":\"Приемная Агентство по делам молодежи Сахалинской области\"},\"MultipleMatches\":[],\"ProviderName\":\"\",\"ProviderDisplayName\":\"\",\"index\":9}]",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "SignedBy",
+      "FieldValue": "[{\"IsGroup\":false,\"Photo\":null,\"JobTitle\":\"Министр цифрового и технологического развития Сахалинской области\",\"Surname\":\"Снегирев\",\"Initials\":\"А.С.\",\"Key\":\"Снегирев А.С. - Министр цифрового и технологического развития Сахалинской области\",\"DisplayText\":\"Снегирев А.С. - Министр цифрового и технологического развития Сахалинской области\",\"IsResolved\":true,\"Description\":\"i:0#.w|aso\\\\a.s.snegirev\",\"EntityType\":\"\",\"EntityGroupName\":\"\",\"HierarchyIdentifier\":null,\"EntityData\":{\"SPUserID\":\"10737\",\"DisplayName\":\"Снегирев А.С. - Министр цифрового и технологического развития Сахалинской области\"},\"MultipleMatches\":[],\"ProviderName\":\"\",\"ProviderDisplayName\":\"\",\"index\":0}]",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "DepartmentLink",
+      "FieldValue": "12782;#string;;#Министерство цифрового и технологического развития Сахалинской области",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "Executors",
+      "FieldValue": "[{\"IsGroup\":false,\"Photo\":null,\"JobTitle\":null,\"Surname\":null,\"Initials\":null,\"Key\":\"Кулешов В.А. - Ведущий руководитель проектов\",\"DisplayText\":\"Кулешов В.А. - Ведущий руководитель проектов\",\"IsResolved\":true,\"Description\":\"i:0#.w|aso\\\\v.a.kuleshov\",\"EntityType\":\"\",\"EntityGroupName\":\"\",\"HierarchyIdentifier\":null,\"EntityData\":{\"SPUserID\":\"17268\",\"DisplayName\":\"Кулешов В.А. - Ведущий руководитель проектов\"},\"MultipleMatches\":[],\"ProviderName\":\"\",\"ProviderDisplayName\":\"\"}]",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "DossierLink",
+      "FieldValue": "",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "RubricLink",
+      "FieldValue": "",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "ContentType",
+      "FieldValue": "Проект исходящего документа СО",
+      "HasException": false
+    },
+    {
+      "ErrorMessage": "",
+      "FieldName": "ContentTypeId",
+      "FieldValue": "0x0100E614FF4576F6F64A8BE71358C85ABDB7005BB538C5B57F7940B85AEC80947EA330009AF0C4AF388F9F418D48E7CC182CD2F7",
+      "HasException": false
+    }
+  ],
+  "itemID": 0,
+  "FolderUrl": "/Docs35/Draft35/Lists/ProjectRecord/Исходящая СК Министерство цифрового и технологического развития СО",
+  "IsDialog": true,
+  "AdditionalControls": {
+    "CreationData": "{\"GroupId\":4374,\"TemplateNumber\":null,\"StateId\":19,\"WfAssociationIds\":[],\"WfData\":null,\"WfDataName\":null,\"FileWarningPassed\":false,\"SetParentLink\":false,\"SetPrimaryLink\":false,\"SetResponseLink\":false,\"LinkPrimaryMode\":0,\"LinkResponseMode\":0,\"ParentLinkRefTypeId\":0,\"CopyFiles\":[],\"CopyAgenda\":false,\"CopyAgendaId\":[],\"CopyEds\":false,\"FromParentDoc\":false,\"ParentSiteId\":\"00000000-0000-0000-0000-000000000000\",\"ParentWebId\":\"00000000-0000-0000-0000-000000000000\",\"ParentId\":0,\"ParentCommissionId\":0,\"ParentTaskId\":0,\"ParentRegNumber\":null,\"LinkTo\":[],\"LinkToRefTypeId\":0,\"AttachmentFolder\":null,\"ExernaItemlId\":null,\"SelectedItems\":[]}",
+    "UrlParams": "{\"RootFolder\":\"/Docs35/Draft35/Lists/ProjectRecord/Исходящая СК Министерство цифрового и технологического развития СО\",\"ContentTypeId\":\"0x0100E614FF4576F6F64A8BE71358C85ABDB7005BB538C5B57F7940B85AEC80947EA330\",\"Source\":\"https://sed.admsakhalin.ru/RM-User/EosMyWorkspacePages/DashboardUser.aspx\",\"IsDlg\":\"1\"}",
+    "AttachmentControl": "{\"DeleteFiles\":[],\"EnableFileType\":true,\"FilesWithFileType\":{},\"Files\":[],\"AdditionalFilesWithFileType\":{},\"AttachmentFolderExcludedIds\":null,\"FakeFiles\":[]}",
+    "CreationDataTemplate": "{}"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "Type": 1,
+  "FormID": "WPQ2",
+  "ListId": "e28c0a18-ff31-44ba-bf2e-718029b7a4e9",
+  "HandlerClass": "Eos.SharePoint.Common.FormSubmit.ProjectRecordFormHandler",
+  "itemID": 0,
+  "IsNew": true,
+  "ContentTypeId": "0x0100E614FF4576F6F64A8BE71358C85ABDB7005BB538C5B57F7940B85AEC80947EA330009AF0C4AF388F9F418D48E7CC182CD2F7",
+  "FolderUrl": "/Docs35/Draft35/Lists/ProjectRecord/Исходящая СК Министерство цифрового и технологического развития Сахалинской области",
+  "CreationData": "{\"GroupId\":\"4374\",\"StateId\":\"19\"}",
+  "formValues": [
+    {"FieldName":"Title","FieldValue":"Тест создания проекта через API","HasException":false,"ErrorMessage":""},
+    {"FieldName":"Annotation","FieldValue":"","HasException":false,"ErrorMessage":""},
+    {"FieldName":"DocCategoryId","FieldValue":"3","HasException":false,"ErrorMessage":""},
+    {"FieldName":"DeliveryTypeId","FieldValue":"103","HasException":false,"ErrorMessage":""},
+    {"FieldName":"ProjectDate","FieldValue":"29.05.2026","HasException":false,"ErrorMessage":""},
+    {"FieldName":"SignedBy","FieldValue":"[{\"IsGroup\":false,\"Key\":\"Снегирев А.С. - Министр цифрового и технологического развития Сахалинской области\",\"DisplayText\":\"Снегирев А.С. - Министр цифрового и технологического развития Сахалинской области\",\"IsResolved\":true,\"Description\":\"i:0#.w|aso\\\\\\\\snegirev_as\",\"EntityData\":{\"SPUserID\":\"9072\",\"DisplayName\":\"Снегирев А.С. - Министр цифрового и технологического развития Сахалинской области\"}}]","HasException":false,"ErrorMessage":""},
+    {"FieldName":"Executors","FieldValue":"[{\"IsGroup\":false,\"Key\":\"Кулешов В.А. - Ведущий руководитель проектов\",\"DisplayText\":\"Кулешов В.А. - Ведущий руководитель проектов\",\"IsResolved\":true,\"Description\":\"i:0#.w|aso\\\\\\\\kuleshov_va\",\"EntityData\":{\"SPUserID\":\"17268\",\"DisplayName\":\"Кулешов В.А. - Ведущий руководитель проектов\"}}]","HasException":false,"ErrorMessage":""},
+    {"FieldName":"DeliverToEos","FieldValue":"[{\"IsGroup\":false,\"Key\":\"Приемная Минцифры\",\"DisplayText\":\"Приемная Минцифры\",\"IsResolved\":true,\"Description\":\"i:0#.w|aso\\\\\\\\mincitst_dg\",\"EntityData\":{\"SPUserID\":\"12776\",\"DisplayName\":\"Приемная Минцифры\"}}]","HasException":false,"ErrorMessage":""},
+    {"FieldName":"DepartmentLink","FieldValue":"12782;#string;;#Министерство цифрового и технологического развития Сахалинской области","HasException":false,"ErrorMessage":""},
+    {"FieldName":"GriefAccess","FieldValue":"0","HasException":false,"ErrorMessage":""},
+    {"FieldName":"PriorityId","FieldValue":"0","HasException":false,"ErrorMessage":""},
+    {"FieldName":"TaskDueDate","FieldValue":"","HasException":false,"ErrorMessage":""},
+    {"FieldName":"PageList","FieldValue":"","HasException":false,"ErrorMessage":""},
+    {"FieldName":"BarCode","FieldValue":"","HasException":false,"ErrorMessage":""},
+    {"FieldName":"DocGroupLink","FieldValue":"","HasException":false,"ErrorMessage":""},
+    {"FieldName":"PlaceCreationLink","FieldValue":"","HasException":false,"ErrorMessage":""},
+    {"FieldName":"AddresseeName","FieldValue":"","HasException":false,"ErrorMessage":""}
+  ],
+  "IsDialog": false,
+  "PostBackRequired": false,
+  "AdditionalControls": "{}"
+}
