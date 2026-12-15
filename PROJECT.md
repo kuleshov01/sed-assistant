@@ -17,7 +17,8 @@
 - 2026-12-15: собран из Hermes `sed-api`/`sed-citizen-response`, Claude `sed-reply`, `~/workspace/sed/project-create/` и памяти Claude. Секреты вынесены из кода в `.env` (`sed_config.py`), пароли в доках заменены на `${SED_PASS}`/`${OSTROVA_DB_PASS}`.
 - Локально скиллы подключены симлинками на этот проект (`~/.claude/skills/sed-*`, `~/.hermes/skills/eks/sed-*`), кэш `~/workspace/sed` остался данными, не кодом.
 - `fill_blank.py`: параметры письма — JSON opts-файл (in_number/in_date/to_org/to_person/address/body_file/executor_full/executor_phone/blank), без opts — прежние тестовые значения; бланк по умолчанию — `templates/blank-mincifr.docx` (распаковывается сам).
-- 2026-12-15: универсальность. ID пользователя в СЭД — авто по логину/паролю (`sed_tasks.myself/search_users`, CLI `whoami`, кэш `~/.sed-assistant/user.json`); ручной `SED_USER_ID` — override. Подписант/исполнитель/телефон и этапы согласования — дефолты из `.env` (`SED_SIGNER`, `SED_EXECUTOR*`, `SED_APPROVE_*`). Добавлен `requirements.txt`; `sed_tasks.sh` сам выбирает интерпретатор с `requests-ntlm`.
+- 2026-12-15: универсальность. ID пользователя в СЭД — авто по логину/паролю (`sed_tasks.myself/search_users`, CLI `whoami`, кэш `~/.sed-assistant/user.json`); ручной `SED_USER_ID` — override. Добавлен `requirements.txt`; `sed_tasks.sh` сам выбирает интерпретатор с `requests-ntlm`.
+- 2026-12-15: персональные дефолты писем убраны из кода; основной механизм — именованные сценарии `templates/scenarios/*.json` (раздел, подписант, исполнитель, бланк, согласование; `null` = уточнить у пользователя или флагами CLI). Репозиторий обезличен: без конкретных ФИО, логинов и телефонов — скиллы рассчитаны на любого пользователя СЭД; роль «текущий пользователь» определяется по логину (`whoami`).
 
 ## Что сделано / что осталось
 - [x] Скиллы sed-api, sed-inbox, sed-digest, sed-close, sed-reply, sed-citizen-response, sed-approval

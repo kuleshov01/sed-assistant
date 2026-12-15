@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Дайджест всех активных задач СЭД из локального кэша — без API-запросов.
 
-Читает ~/workspace/sed/active/*.md и печатает JSON: рег.№, срок, тип, тема,
+Читает <SED_CACHE_DIR>/active/*.md и печатает JSON: рег.№, срок, тип, тема,
 от кого, поручение, содержание (усечённое), вложения, ссылка на карточку.
 Сортировка по сроку (без срока — в конце).
 
@@ -12,7 +12,7 @@
 
 Пустой «content» или флаг pdf_text_missing=true = PDF-текст не извлечён при
 sync (см. SKILL.md, pitfall про pymupdf) — дозаполняй локально из
-~/workspace/sed/files/<reg_num_slug>/, НЕ делая refresh по API.
+<SED_CACHE_DIR>/files/<reg_num_slug>/, НЕ делая refresh по API.
 """
 import argparse
 import glob

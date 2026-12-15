@@ -1,0 +1,41 @@
+{
+ "$comment": "Эталон формата сценария. Копируйте, меняйте значения, сохраняйте как <имя>.json рядом. Файлы, начинающиеся с _, игнорируются загрузчиком.",
+ "name": "example",
+ "description": "Пример: ответ на входящее письмо от Минцифры",
+ "when": "Входящее адресовано Минцифре; тема — общий вопрос/претензия организации",
+ "section": "mincifr",
+ "signer": "ФамилияПодписанта:login.signer",
+ "executor": null,
+ "executor_full": null,
+ "executor_phone": null,
+ "blank": "templates/blank-mincifr.docx",
+ "approval": {
+  "stages": [
+   {
+    "users": [
+     {
+      "surname": "Фамилия1",
+      "hint": "подсказка справочника"
+     }
+    ],
+    "lock": "sequential",
+    "days": 1
+   },
+   {
+    "users": [
+     {
+      "surname": "Приемная ...",
+      "hint": null
+     }
+    ],
+    "days": 1
+   }
+  ]
+ },
+ "ask_before_create": [
+  "подписант",
+  "исполнитель",
+  "участники согласования и сроки"
+ ],
+ "notes": "executor=null — брать из SED_EXECUTOR/.env или спросить; approval=null — маршрут спросить у пользователя."
+}

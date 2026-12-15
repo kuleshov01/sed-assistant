@@ -141,8 +141,8 @@ Response: `{"d": [{Eos.SharePoint.EPickerEntity}, ...]}`
 
 | Кто | SPUserID | Login |
 |-----|----------|-------|
-| Кулешов В.А. | 17268 | v.a.kuleshov |
-| Снегирев А.С. (министр) | 10737 | a.s.snegirev |
+| <текущий пользователь> | <SPUserID> | <логин> |
+| <подписант> | <SPUserID> | <логин> |
 | Приемная Минцифр | — | — |
 | Приемная АРМ | 9501 | reception.molodezh |
 | Приемная Минрыболовства | 16167 | reception.minfish |

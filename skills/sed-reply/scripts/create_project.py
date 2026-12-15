@@ -7,6 +7,10 @@
       --signer "Фамилия:логин" [--annotation "..."] [--send]
   Дефолты --signer/--executor берутся из .env (SED_SIGNER/SED_EXECUTOR); без них — ошибка.
 Без --send — сухой прогон (только сводка). Отправлять только после «ок» пользователя.
+
+Сценарий (рекомендуется): --scenario <имя> подставляет раздел/подписанта/исполнителя
+из templates/scenarios/<имя>.json (null = .env SED_SIGNER/SED_EXECUTOR или ошибка с подсказкой);
+явные --signer/--executor/--section перекрывают сценарий.
 """
 import os, sys, json, copy, datetime, argparse, warnings
 warnings.filterwarnings("ignore")
@@ -32,6 +36,12 @@ KEYS = ['IsGroup','Photo','JobTitle','Surname','Initials','Key','DisplayText','I
         'EntityType','EntityGroupName','HierarchyIdentifier','EntityData','MultipleMatches','ProviderName','ProviderDisplayName']
 
 ap = argparse.ArgumentParser()
+if "--list" in sys.argv:
+    from scenarios import list_scenarios, load_scenario, describe
+    for _nm, _p in sorted(list_scenarios().items()):
+        _d = load_scenario(_nm) or {}
+        print(f"{_nm}: {_d.get('description','')}")
+    sys.exit(0)
 ap.add_argument("--section", default="mincifr", choices=SECTIONS)
 ap.add_argument("--title", required=True)
 ap.add_argument("--addressee", required=True, help="внешний адресат текстом (AddresseeName)")
@@ -39,9 +49,30 @@ ap.add_argument("--annotation", default="")
 ap.add_argument("--signer", default=SED_SIGNER, help='поиск:логин; дефолт — SED_SIGNER из .env')
 ap.add_argument("--executor", default=SED_EXECUTOR, help='поиск:логин; дефолт — SED_EXECUTOR из .env')
 ap.add_argument("--send", action="store_true")
+ap.add_argument("--scenario", default="", help="имя сценария из templates/scenarios/ (напр. mincifr-reply, citizen-eks); --list — список")
 a = ap.parse_args()
-a.signer = require("SED_SIGNER/--signer", a.signer, 'формат "Фамилия:логин" подписанта')
-a.executor = require("SED_EXECUTOR/--executor", a.executor, 'формат "Фамилия:логин" исполнителя')
+# --- сценарий письма: раздел/подписант/исполнитель из templates/scenarios/<имя>.json ---
+_SCEN = None
+if a.scenario:
+    from scenarios import load_scenario, list_scenarios, describe
+    _SCEN = load_scenario(a.scenario)
+    if _SCEN is None:
+        print(f"Сценарий {a.scenario!r} не найден. Доступны: {', '.join(list_scenarios()) or '(пусто)'}")
+        sys.exit(2)
+    if _SCEN.get("section") and "--section" not in sys.argv:
+        a.section = _SCEN["section"]
+    if _SCEN.get("signer") and "--signer" not in sys.argv:
+        a.signer = _SCEN["signer"]
+    elif not _SCEN.get("signer") and "--signer" not in sys.argv:
+        a.signer = ""
+    if _SCEN.get("executor") and "--executor" not in sys.argv:
+        a.executor = _SCEN["executor"]
+    elif not _SCEN.get("executor") and "--executor" not in sys.argv:
+        a.executor = ""
+    print(describe(_SCEN.get("name", a.scenario), _SCEN))
+
+a.signer = require("--signer (или сценарий)" if _SCEN else "SED_SIGNER/--signer", a.signer, 'формат "Фамилия:логин" подписанта')
+a.executor = require("--executor (или сценарий)" if _SCEN else "SED_EXECUTOR/--executor", a.executor, 'формат "Фамилия:логин" исполнителя')
 C = SECTIONS[a.section]
 
 s = st._requests_session(); s.trust_env = False   # прокси 127.0.0.1:2081 ломает доступ к СЭД
@@ -78,7 +109,7 @@ ac = p["AdditionalControls"]
 cd = json.loads(ac["CreationData"]); cd["GroupId"] = C["group"]; ac["CreationData"] = json.dumps(cd, ensure_ascii=False)
 up = json.loads(ac["UrlParams"]); up["RootFolder"] = C["folder"]; ac["UrlParams"] = json.dumps(up, ensure_ascii=False)
 
-print(f"Раздел: {a.section} | Тема: {a.title} | Дата: {today}\nПодписант: {signer_name}\nИсполнитель: {exe_name}\nАдресат: {a.addressee}")
+print(f"Раздел: {a.section} | Тема: {a.title} | Дата: {today}" + (f" | Сценарий: {_SCEN.get('name', a.scenario)}" if _SCEN else "") + f"\nПодписант: {signer_name}\nИсполнитель: {exe_name}\nАдресат: {a.addressee}")
 if not a.send:
     print("DRY-RUN (добавьте --send)"); sys.exit()
 

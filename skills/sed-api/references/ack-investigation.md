@@ -7,7 +7,7 @@
 ## Исправленная цепочка (реализовано в коде)
 
 1. GET `personaltransfer.ashx?TaskId={GUID}&Mode=Execute` → установить NTLM сессию
-2. Извлечь из HTML URL `DispFormDocCheckMark.aspx?ItemWeb=...&ItemList=...&ItemGuid=...&MyWorkspaceTaskUniqueId=...&CheckedByUser=17268`
+2. Извлечь из HTML URL `DispFormDocCheckMark.aspx?ItemWeb=...&ItemList=...&ItemGuid=...&MyWorkspaceTaskUniqueId=...&CheckedByUser=<SPUserID>`
 3. **GET** `DispFormDocCheckMark.aspx` (полный URL) → получить СВЕЖИЙ __VIEWSTATE / __EVENTVALIDATION / все hidden fields
 4. **POST** на тот же `DispFormDocCheckMark.aspx` URL: ButtonSave=Сохранить + TextComments=Ознакомлен + ВСЕ hidden fields
 5. Проверить 302 редирект
@@ -32,9 +32,9 @@ __VIEWSTATE привязан к форме, которая его сгенери
 - ItemList — List ID
 - ItemGuid — EOS GUID задачи
 - MyWorkspaceTaskUniqueId — GUID ознакомления (= TaskId из MyWorkspaceExecute)
-- CheckedByUser=17268 — ID пользователя
+- CheckedByUser=<SPUserID> — ID пользователя
 
-URL: `{SITE_URL}/Lists/EosSystemForm/DispFormDocCheckMark.aspx?ItemWeb={WebId}&ItemList={ListId}&ItemGuid={Guid}&MyWorkspaceTaskUniqueId={TaskId}&CheckedByUser=17268`
+URL: `{SITE_URL}/Lists/EosSystemForm/DispFormDocCheckMark.aspx?ItemWeb={WebId}&ItemList={ListId}&ItemGuid={Guid}&MyWorkspaceTaskUniqueId={TaskId}&CheckedByUser=<SPUserID>`
 
 ## TaskId: правильный источник
 

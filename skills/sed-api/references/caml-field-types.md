@@ -6,8 +6,8 @@
 
 | InternalName | TypeAsString | CAML ViewFields | getitems возвращает | FVT возвращает |
 |---|---|---|---|---|
-| `Originator` | **LicenseUser** | ❌ ломает запрос (0 results) | отсутствует | `Брюханов А.А. - Руководитель учреждения` |
-| `Controller` | **LicenseUser** | ❌ ломает запрос (0 results) | отсутствует | `Арсеньев Е.В. - Заместитель...` |
+| `Originator` | **LicenseUser** | ❌ ломает запрос (0 results) | отсутствует | `<ФИО> - <должность>` |
+| `Controller` | **LicenseUser** | ❌ ломает запрос (0 results) | отсутствует | `<ФИО> - Заместитель...` |
 | `AssignedTo` | **User** | ✅ работает | `AssignedToId: 13238` (число ID) | `Иванова Ольга Валентиновна` |
 | `StateId` | **StateControl** | ✅ работает | `101` (число) | `101` (число) |
 | `TaskTypeId` | **StateControl** | ✅ работает | `33` (число) | `33` (число) |

@@ -64,7 +64,7 @@ except ImportError:  # standalone запуск из другой папки
     from sed_config import SED_USER as USER, SED_PASS as PASS, SED_USER_ID as _ENV_USER_ID, SED_CACHE_DIR as _CACHE_DIR_CFG
 
 # --- автоопределение ID текущего пользователя по логину/паролю ---
-# SharePoint/EOS ID (SPUserID, напр. 17268) нужен для CAML-фильтров «мои задачи» и
+# SharePoint/EOS ID (SPUserID) нужен для CAML-фильтров «мои задачи» и
 # personaltransfer-ссылок. Получаем через FieldsService.SearchUsersForField по логину:
 # фамилия берётся из логина (логин вида i.s.sidorov -> "Сидоров"), точное совпадение — по Description.
 # Результат кэшируется в ~/.sed-assistant/user.json. Ручной SED_USER_ID в .env перекрывает авто.

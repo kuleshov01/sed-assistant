@@ -185,7 +185,7 @@ from urllib.parse import quote
 
 sed = 'https://sed.admsakhalin.ru'
 session = requests.Session()
-session.auth = HttpNtlmAuth('ASO\\\\v.a.kuleshov', '${SED_PASS}')
+session.auth = HttpNtlmAuth('ASO\\\\login.user', '${SED_PASS}')
 session.verify = False
 session.headers.update({
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ...'

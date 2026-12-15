@@ -165,7 +165,7 @@ import requests, json
 from requests_ntlm import HttpNtlmAuth
 
 s = requests.Session()
-s.auth = HttpNtlmAuth('ASO\\v.a.kuleshov', '${SED_PASS}')
+s.auth = HttpNtlmAuth('ASO\\login.user', '${SED_PASS}')
 s.verify = False
 
 deliver_value = json.dumps([{
@@ -229,7 +229,7 @@ import requests
 from requests_ntlm import HttpNtlmAuth
 
 s = requests.Session()
-s.auth = HttpNtlmAuth('ASO\\v.a.kuleshov', '${SED_PASS}')
+s.auth = HttpNtlmAuth('ASO\\login.user', '${SED_PASS}')
 s.verify = False
 
 # ВАЖНО: НЕ использовать json= или data= с Content-Type
@@ -287,7 +287,7 @@ import requests
 from requests_ntlm import HttpNtlmAuth
 
 s = requests.Session()
-s.auth = HttpNtlmAuth('ASO\\v.a.kuleshov', '${SED_PASS}')
+s.auth = HttpNtlmAuth('ASO\\login.user', '${SED_PASS}')
 s.verify = False
 s.headers['User-Agent'] = 'Mozilla/5.0 ...'
 
@@ -338,7 +338,7 @@ r = s.get(dl_url, timeout=30)
 | **[19]** | **Уважаем________________!** | ✅ ЗАПОЛНЯТЬ |
 | **[20]** | **<Текст письма>** | ✅ ЗАПОЛНЯТЬ |
 | [24] | Должность подписанта (Министр...) | ⛔ НЕ ТРОГАТЬ |
-| [26] | ФИО подписанта (А.С. Снегирев) | ⛔ НЕ ТРОГАТЬ |
+| [26] | ФИО подписанта (из шаблона бланка) | ⛔ НЕ ТРОГАТЬ |
 | [29-30] | Исполнитель + телефон | ⛔ НЕ ТРОГАТЬ |
 
 Структура DOCX: `word/document.xml` (основной текст), `word/header1.xml`, `word/footer1.xml`, `word/footer2.xml`, `word/media/image1.emf` (герб 2.3 МБ), `word/glossary/` (шаблоны текстовых блоков EOS).
@@ -378,7 +378,7 @@ r = s.get(dl_url, timeout=30)
 |-----------|------------|--------------|
 | `{RegDate}` | Дата регистрации | В таблице рег. номера (Table 0) |
 | `{RegNumber}` | Номер регистрации | В таблице рег. номера (Table 0) |
-| `{TagItemEDS}{Approve}` | Блок подписи: «Министр… А.С. Снегирев» | Текст подписанта |
+| `{TagItemEDS}{Approve}` | Блок подписи: «Министр… <ФИО подписанта>» | Текст подписанта |
 | `{TagEDS}{Stamp4}` | Штамп ЭЦП (пустой до подписания) | В Table 2 (drawing) |
 
 **КРИТИЧНО:** Если удалить SDT или Table 2 — ЭЦП слетит, документ придётся переподписывать в СЭД.
@@ -416,7 +416,7 @@ with zipfile.ZipFile('Название_письма.docx') as z:
     xml = z.read('word/document.xml').decode()
 print('TagEDS:', xml.count('TagEDS'))    # → 2
 print('SDT:', xml.count('<w:sdt>'))       # → 4
-print('Снегирев:', 'Снегирев' in xml)     # → True
+print('Подписант:', '<ФИО подписанта>' in xml)     # → True
 ```
 
 #### Конвертация в PDF (macOS)
@@ -589,14 +589,14 @@ r = s.post(url, data=form_data, params=params, timeout=60)
 [{
   "IsGroup": false,
   "Photo": null, "JobTitle": "Ведущий руководитель проектов",
-  "Surname": "Кулешов", "Initials": "В.А.",
-  "Key": "Кулешов В.А. - Ведущий руководитель проектов",
-  "DisplayText": "Кулешов В.А. - Ведущий руководитель проектов",
+  "Surname": "Фамилия", "Initials": "И.О.",
+  "Key": "<ФИО - должность>",
+  "DisplayText": "<ФИО - должность>",
   "IsResolved": true,
-  "Description": "i:0#.w|aso\\v.a.kuleshov",
+  "Description": "i:0#.w|aso\\\\login.user",
   "EntityType": "", "EntityGroupName": "",
   "HierarchyIdentifier": null,
-  "EntityData": {"SPUserID": "17268", "DisplayName": "Кулешов В.А. - Ведущий руководитель проектов"},
+  "EntityData": {"SPUserID": "<SPUserID>", "DisplayName": "<ФИО - должность>"},
   "MultipleMatches": [], "ProviderName": "", "ProviderDisplayName": "",
   "index": 0
 }]
@@ -624,7 +624,7 @@ r = s.post(url, data=form_data, params=params, timeout=60)
   "webId": "c5996392-...",
   "listId": "00000000-...",
   "FieldId": "00000000-...",
-  "key": "Кулешов",
+  "key": "Фамилия",
   "InfoSearch": {
     "LicenseGroup": 2,
     "FieldsPicker": ["39a12b16-...", "c4e0f350-..."],

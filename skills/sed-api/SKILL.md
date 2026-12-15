@@ -11,20 +11,20 @@ metadata:
 # СЭД (Система электронного документооборота)
 
 > **Авто-ID пользователя:** `SED_USER_ID` вручную не нужен — `sed_tasks.py whoami` определяет SPUserID по логину через `SearchUsersForField` (кэш `~/.sed-assistant/user.json`); в примерах ниже `${SED_USER_ID}` — это значение.
-> **Проект sed-assistant (2026-12-15):** секреты не в коде — `SED_USER` / `SED_PASS` / `SED_USER_ID` берутся из `.env` в корне проекта (`lib/sed_config.py`). В тексте ниже `${SED_PASS}` — плейсхолдер, подставлять из `.env`. Скрипты лежат в `skills/sed-api/scripts/`, кэш — `SED_CACHE_DIR` (`~/workspace/sed` по умолчанию). Быстрые сценарии: скиллы `sed-inbox` (список/кэш), `sed-digest` (выжимка), `sed-close` (закрытие), `sed-approval` (согласование).
+> **Проект sed-assistant (2026-12-15):** секреты не в коде — `SED_USER` / `SED_PASS` / `SED_USER_ID` берутся из `.env` в корне проекта (`lib/sed_config.py`). В тексте ниже `${SED_PASS}` — плейсхолдер, подставлять из `.env`. Скрипты лежат в `skills/sed-api/scripts/`, кэш — `SED_CACHE_DIR` (`SED_CACHE_DIR` по умолчанию). Быстрые сценарии: скиллы `sed-inbox` (список/кэш), `sed-digest` (выжимка), `sed-close` (закрытие), `sed-approval` (согласование).
 
 ---
 
 ## Quick Reference
 
 - SED URL: `https://sed.admsakhalin.ru`
-- Auth: NTLM, user `ASO\\v.a.kuleshov`, password `${SED_PASS}`
+- Auth: NTLM, user `ASO\\login.user`, password `${SED_PASS}`
 - Data endpoint: `POST {SiteUrl}/_layouts/15/eos/ListViewDataJSON.ashx`
 - Must include browser User-Agent header (WAF blocks curl UA → 403)
 - View "Активные" — grouped, не отдаёт сами задачи. Используйте "Все задачи" + CAML-фильтры
 - Вкладка «Активные» = **StateId IN (100, 101)** (Новая + Новая просмотренная, но не принятая). НЕ только 100.
 - Скрипт: `scripts/sed_tasks.sh` (обёртка) → `scripts/sed_tasks.py` (Python логика)
-- **Локальный кэш:** `~/workspace/sed/` — .md файлы с полными карточками, деревьями и вложениями. См. раздел «Локальный кэш».
+- **Локальный кэш:** `<SED_CACHE_DIR>/` — .md файлы с полными карточками, деревьями и вложениями. См. раздел «Локальный кэш».
   - `sync` — синхронизация (new tasks → detail+tree → .md, changed state → refresh, gone → compact archive)
   - `cached` — список задач из кэша (мгновенно, без API)
   - `show N` — задача из кэша по номеру или рег.№ (мгновенно)
@@ -107,10 +107,10 @@ brew install tesseract tesseract-lang
 
 ## Локальный кэш
 
-`~/workspace/sed/` хранит .md файлы с полными карточками задач, деревьями поручений и текстами вложений. Ссылки на файлы переписаны на постоянный путь (`~/workspace/sed/files/` вместо `/tmp/sed_files/`).
+`<SED_CACHE_DIR>/` хранит .md файлы с полными карточками задач, деревьями поручений и текстами вложений. Ссылки на файлы переписаны на постоянный путь (`<SED_CACHE_DIR>/files/` вместо `/tmp/sed_files/`).
 
 ```
-`~/workspace/sed/
+`<SED_CACHE_DIR>/
 ├── _index.json      # манифест: GUID → {file, state_id, reg_num, synced_at, eos_parent_id, web_url, task_list_id, tree_snapshot, file_docfile_rel, file_versions, ...}
 ├── _tab.md          # кэш списка задач (для cached)
 ├── active/          # .md файлы активных задач (frontmatter + detail + tree)
@@ -396,11 +396,11 @@ bash scripts/sed_tasks.sh complete 1 --yes --date-fact "22.05.2026 17:59" "Те�
 **Формат вывода (соответствует UI СЭД):**
 ```
 ⚠️ **для работы** (2026-05-21)
-  *Автор: Брюханов А.А.*
+  *Автор: <автор>*
   → Борисов А.В. | 2026-05-22 | На контроле
 🔄 **для работы** (2026-05-21)
   *Автор: Борисов А.В.*
-  → Кулешов В.А. | 2026-05-22 | Не начато ⭐
+  → <исполнитель> | 2026-05-22 | Не начато ⭐
   → Ноженко Е.А. | 2026-05-22 | На исполнении
   → Титов С.Э. | 2026-05-22 | На контроле
   ...
@@ -525,7 +525,7 @@ CAML (все условия в один `<Where>`, вложенные `<And>` �
 
 - **URL:** `https://sed.admsakhalin.ru`
 - **Система:** EOS for SharePoint (ЭОС) на базе SharePoint 2013
-- **Пользователь:** `ASO\v.a.kuleshov` / `${SED_PASS}`
+- **Пользователь:** `ASO\login.user` / `${SED_PASS}`
 - **userId:** `${SED_USER_ID}`
 
 ## Авторизация
@@ -533,7 +533,7 @@ CAML (все условия в один `<Where>`, вложенные `<And>` �
 **NTLM** (Windows Integrated Authentication). Работает через curl:
 
 ```bash
-curl --ntlm -u 'ASO\\v.a.kuleshov:${SED_PASS}' -k \
+curl --ntlm -u 'ASO\\login.user:${SED_PASS}' -k \
   -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' \
   'https://sed.admsakhalin.ru/'
 ```
@@ -545,7 +545,7 @@ curl --ntlm -u 'ASO\\v.a.kuleshov:${SED_PASS}' -k \
 ```python
 from requests_ntlm import HttpNtlmAuth
 session = requests.Session()
-session.auth = HttpNtlmAuth('ASO\\v.a.kuleshov', '${SED_PASS}')
+session.auth = HttpNtlmAuth('ASO\\login.user', '${SED_PASS}')
 session.verify = False
 ```
 
@@ -756,7 +756,7 @@ NextHref: ?Paged=TRUE&View={ViewID}&PageFirstRow=101
 Из списка задач берём `ID` (GUID задачи) и открываем карточку:
 
 ```bash
-curl -s --ntlm -u "ASO\\v.a.kuleshov:${SED_PASS}" \
+curl -s --ntlm -u "ASO\\login.user:${SED_PASS}" \
   -H "User-Agent: Mozilla/5.0 ..." \
   --connect-timeout 30 -m 60 -k -L \
   "https://sed.admsakhalin.ru/RM-User/_layouts/15/Eos/personaltransfer.ashx?TaskId={TASK_ID}&Mode=Execute" \
@@ -822,7 +822,7 @@ const doc = extractWPQ(html, 'WPQ7FormCtx');
 **Важно:** REST API запрос к файлам должен идти через правильный site context (например `https://sed.admsakhalin.ru/Docs42/Internal42/_api/web/...`), а не через RM-User. Base URL определяется по пути DocFile — всё до `/DocFile/`.
 
 ```bash
-curl -s --ntlm -u "ASO\\v.a.kuleshov:${SED_PASS}" \
+curl -s --ntlm -u "ASO\\login.user:${SED_PASS}" \
   -H "User-Agent: Mozilla/5.0 ..." \
   -k "https://sed.admsakhalin.ru/Docs42/Internal42/_api/web/GetFolderByServerRelativeUrl('/Docs42/Internal42/DocFile/4847/13105')/Files"
 ```
@@ -836,7 +836,7 @@ const urls = xml.match(/<d:ServerRelativeUrl[^>]*>([^<]+)<\/d:ServerRelativeUrl>
 **Скачать файл:**
 
 ```bash
-curl -s --ntlm -u "ASO\\v.a.kuleshov:${SED_PASS}" \
+curl -s --ntlm -u "ASO\\login.user:${SED_PASS}" \
   -H "User-Agent: Mozilla/5.0 ..." -k \
   "https://sed.admsakhalin.ru{ServerRelativeUrl}" -o file.docx
 ```
@@ -956,7 +956,7 @@ curl `--ntlm` работает для POST к `ListViewDataJSON.ashx`, но дл
 `"/Docs42/Internal42/DocFile/4847/13105".split("/")` даёт `['', 'Docs42', 'Internal42', 'DocFile', '4847', '13105']` — пустой элемент на индексе 0. Нужно `parts[:6]` для полного пути, а не `parts[:5]`.
 
 ### PDF-текст в кэше пустой («[ERROR: pip install pymupdf]») — извлекай ЛОКАЛЬНО, не refresh
-Если в кэшированном .md раздел «Содержание» пустой или содержит `[ERROR: pip install pymupdf]`, а вложение — PDF, текст можно достать **без единого запроса к СЭД**: файлы уже лежат в `~/workspace/sed/files/<reg_num_slug>/`. Локально:
+Если в кэшированном .md раздел «Содержание» пустой или содержит `[ERROR: pip install pymupdf]`, а вложение — PDF, текст можно достать **без единого запроса к СЭД**: файлы уже лежат в `<SED_CACHE_DIR>/files/<reg_num_slug>/`. Локально:
 ```bash
 python3 -c "import pymupdf; d=pymupdf.open('ПУТЬ.pdf'); print('\n'.join(p.get_text() for p in d))"
 # или fallback: pdftotext ПУТЬ.pdf -
@@ -1055,7 +1055,7 @@ ls -lt ~/.hermes/cron/output/7e4e0d111957/*.md | head -5
 # Содержимое последних — ищем реальные обновления
 grep -L "silent" ~/.hermes/cron/output/7e4e0d111957/2026-08-0*.md | tail -3
 # mtime кэша
-stat -f "%Sm" ~/workspace/sed/_index.json
+stat -f "%Sm" <SED_CACHE_DIR>/_index.json
 ```
 
 ### `cmd_list` NameError — `active`/`all`/`overdue`/`new` сломаны в обёртке
@@ -1086,7 +1086,7 @@ Sync качает каждую задачу последовательно (~20-
 Поля **Originator** и **Controller** имеют тип `LicenseUser` (EOS-специфичный). Их включение в CAML `<ViewFields>` не вызывает ошибку, но **молча возвращает 0 элементов** (даже если без этих полей запрос находит узлы). Достаточно одного LicenseUser-поля чтобы сломать запрос. `LookupId="FALSE"` не помогает. Решение: не включать их в CAML, получать через отдельный `FieldValuesAsText` запрос. Поле **AssignedTo** имеет тип `User` (стандартный SP) — работает в CAML, но возвращает `AssignedToId` (число), не display name. Подробности: `references/caml-field-types.md`.
 
 ### Originator ≠ Author в CommissionTask
-`Originator` = инициатор поручения (кто подписал резолюцию — министр/зам). `Author` = кто создал элемент в SharePoint (обычно секретарь/приёмная). Для дерева поручений и вывода «кто поручил» — использовать **Originator**. Это важно для UI формата как в СЭД (скриншот: «Автор (д.лицо): Снегирев А.С. - Министр...»).
+`Originator` = инициатор поручения (кто подписал резолюцию — министр/зам). `Author` = кто создал элемент в SharePoint (обычно секретарь/приёмная). Для дерева поручений и вывода «кто поручил» — использовать **Originator**. Это важно для UI формата как в СЭД (скриншот: «Автор (д.лицо): <ФИО> - <должность>...»).
 
 ### TreeIndex: НЕ иерархический, одинаковый для всех items одного документа
 **⚠️ OLD APPROACH WAS WRONG.** TreeIndex (internal SP field) в CommissionTask list **НЕ** определяет иерархию. У всех items одного документа (одного EosParentID) TreeIndex **одинаковый** — это ID "темы/потока", а не позиция в дереве. Prefix matching по TreeIndex даёт ложную иерархию (все узлы на одном уровне или сломанные связи).
@@ -1210,7 +1210,7 @@ Chromium (browser tool) **зависает** на NTLM challenge при нави
 - «Покажи активные» → `cached` (мгновенно из кэша). Если кэш пуст/устарел → `sync` один раз, потом `cached`.
 - «Подробно N» → `show N` (мгновенно из кэша). НЕ `detail N` — это 20-40 сек через API.
 - «Что делать по задаче N» / «Опиши задачи» / «В чём суть» → **`detail --id <GUID>` для КАЖДОЙ задачи**, читать текст письма/вложений, давать конкретную выжимку. НЕ показывать только метаданные из tab.
-- «Покажи все письма / дайджест по порядку» → `python3 scripts/sed_digest.py` (мгновенно из кэша). Пустые «Содержание» дозаполняй ЛОКАЛЬНО из `~/workspace/sed/files/` (см. pitfall про pymupdf) — API/WAF не нужен.
+- «Покажи все письма / дайджест по порядку» → `python3 scripts/sed_digest.py` (мгновенно из кэша). Пустые «Содержание» дозаполняй ЛОКАЛЬНО из `<SED_CACHE_DIR>/files/` (см. pitfall про pymupdf) — API/WAF не нужен.
 - «Найди документ про стоимость ИИ» → `search стоимость ИИ` (grep по архиву + активным, мгновенно).
 - «Обнови задачу» → `sync` (проверить новые/изменённые) или `refresh N` (одну задачу).
 - «Ознакомься / Закрой» → `ack N` / `complete N` → через API, потом `refresh N` чтобы обновить кэш.
