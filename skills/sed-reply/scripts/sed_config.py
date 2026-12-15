@@ -58,13 +58,22 @@ _DEFAULT_CACHE = str(_PROJECT_ROOT / "sed") if (_PROJECT_ROOT / "skills").is_dir
 SED_CACHE_DIR = _env("SED_CACHE_DIR", _DEFAULT_CACHE)
 OSTROVA_DB_PASS = _env("OSTROVA_DB_PASS")
 
-# Персональные дефолты для писем (перекрываются опциями CLI / opts.json)
-SED_SIGNER = _env("SED_SIGNER", "Снегирев:a.s.snegirev")        # формат "Фамилия:логин"
-SED_EXECUTOR = _env("SED_EXECUTOR", "Кулешов:v.a.kuleshov")    # формат "Фамилия:логин"
-SED_EXECUTOR_FULL = _env("SED_EXECUTOR_FULL", "Кулешов Вячеслав Александрович")
-SED_EXECUTOR_PHONE = _env("SED_EXECUTOR_PHONE", "84242672172")
+# Персональные значения для писем — ТОЛЬКО из .env или опций CLI/opts.json.
+# Дефолтов с фамилиями в коде нет: пусто = скрипт попросит значение явно (require).
+SED_SIGNER = _env("SED_SIGNER")              # "Фамилия:логин" подписанта
+SED_EXECUTOR = _env("SED_EXECUTOR")          # "Фамилия:логин" исполнителя
+SED_EXECUTOR_FULL = _env("SED_EXECUTOR_FULL")      # ФИО исполнителя для бланка
+SED_EXECUTOR_PHONE = _env("SED_EXECUTOR_PHONE")    # телефон исполнителя для бланка
 # Согласование (approve.py): "Фамилия|подсказка,Фамилия|подсказка" — подсказка опциональна.
-SED_APPROVE_STAGE1 = _env("SED_APPROVE_STAGE1", "Брюханов|Руководитель учреждения,Арсеньев|Арсеньев")
-SED_APPROVE_STAGE2 = _env("SED_APPROVE_STAGE2", "Приемная Министерство цифрового")
+SED_APPROVE_STAGE1 = _env("SED_APPROVE_STAGE1")
+SED_APPROVE_STAGE2 = _env("SED_APPROVE_STAGE2")
 SED_APPROVE_DAYS = _env("SED_APPROVE_DAYS", "1")
 SED_APPROVE_LOCK = _env("SED_APPROVE_LOCK", "sequential")  # sequential | parallel
+
+
+def require(name, value, hint=""):
+    """Вернуть value или упасть с понятной подсказкой, где задать персональное значение."""
+    if not value:
+        raise SystemExit(f"Не задано {name}. Укажите в .env (см. .env.example) или опцией CLI/opts.json."
+                         + (f" Подсказка: {hint}" if hint else ""))
+    return value

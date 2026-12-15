@@ -14,10 +14,9 @@ SPACE_AFTER = str(_opts.get("space_after", sys.argv[_i] if _i < len(sys.argv) el
 GAP = str(_opts.get("gap", sys.argv[_i] if _i < len(sys.argv) else "120"))
 base = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, base)
-try:
-    from sed_config import SED_EXECUTOR_FULL as _DEF_EXE_FULL, SED_EXECUTOR_PHONE as _DEF_EXE_PHONE
-except Exception:
-    _DEF_EXE_FULL, _DEF_EXE_PHONE = "Кулешов Вячеслав Александрович", "84242672172"
+from sed_config import SED_EXECUTOR_FULL as _DEF_EXE_FULL, SED_EXECUTOR_PHONE as _DEF_EXE_PHONE, require
+_DEF_EXE_FULL = require("SED_EXECUTOR_FULL (opts.executor_full или .env)", _opts.get("executor_full", _DEF_EXE_FULL))
+_DEF_EXE_PHONE = require("SED_EXECUTOR_PHONE (opts.executor_phone или .env)", _opts.get("executor_phone", _DEF_EXE_PHONE))
 EXECUTOR_FULL = _opts.get("executor_full", _DEF_EXE_FULL)
 EXECUTOR_PHONE = _opts.get("executor_phone", _DEF_EXE_PHONE)
 # бланк: opts.blank / templates/blank-mincifr.docx -> распаковать в x/ (если x/ уже есть — как раньше)
@@ -39,15 +38,15 @@ def rep1(old, new):
     t = t.replace(old, new)
 
 # На номер / дата
-rep1("<w:t>____________</w:t>", "<w:t>%s</w:t>" % _opts.get("in_number","34.16/2026-3718"))
-rep1("<w:t>__________</w:t></w:r>", "<w:t>%s</w:t></w:r>" % _opts.get("in_date","20.10.2026"))
+rep1("<w:t>____________</w:t>", "<w:t>%s</w:t>" % require("opts.in_number", _opts.get("in_number")))
+rep1("<w:t>__________</w:t></w:r>", "<w:t>%s</w:t></w:r>" % require("opts.in_date", _opts.get("in_date")))
 rep1('<w:r w:rsidR="00445444"><w:rPr><w:noProof /><w:sz w:val="28" /><w:szCs w:val="28" /></w:rPr><w:t>__</w:t></w:r>', "")
 rep1('<w:r w:rsidRPr="00C436B3"><w:rPr><w:noProof /><w:sz w:val="28" /><w:szCs w:val="28" /></w:rPr><w:t>_____</w:t></w:r>', "")
 # Куда / Кому
-rep1("<w:t>Куда</w:t>", "<w:t>%s</w:t>" % _opts.get("to_org","АО «Авиакомпания «Аврора»"))
-rep1("<w:t>Кому</w:t>", "<w:t>%s</w:t>" % _opts.get("to_person","Первому заместителю генерального директора А.А. Колеснику"))
+rep1("<w:t>Куда</w:t>", "<w:t>%s</w:t>" % require("opts.to_org", _opts.get("to_org")))
+rep1("<w:t>Кому</w:t>", "<w:t>%s</w:t>" % require("opts.to_person", _opts.get("to_person")))
 # Обращение
-rep1("<w:t>Уважаем________________!</w:t>", "<w:t>%s</w:t>" % _opts.get("address","Уважаемый Андрей Антонович!"))
+rep1("<w:t>Уважаем________________!</w:t>", "<w:t>%s</w:t>" % require("opts.address", _opts.get("address")))
 
 paras = [l.strip() for l in open(os.path.join(base, _opts.get("body_file","paras_short.txt")),encoding="utf8") if l.strip()]
 def para(txt):
@@ -86,7 +85,7 @@ if m4: t=t.replace(m4.group(0), "")
 # в шаблоне ФИО может быть любым: находим <w:t>ФИО</w:t> перед удалённым абзацем телефона — простой способ:
 # заменяем первое вхождение полного ФИО из бланка (regex: три слова заглавных подряд как <w:t>...</w:t>)
 _mname = re.search(r"<w:t[^>]*>([А-ЯЁ][а-яё]+ [А-ЯЁ][а-яё]+ [А-ЯЁ][а-яё]+)</w:t>", t)
-_old_full = _mname.group(1) if _mname else "Кулешов Вячеслав Александрович"
+_old_full = require("ФИО исполнителя в бланке (не найдено в шаблоне)", _mname.group(1) if _mname else "")
 _phone = EXECUTOR_PHONE or _ph_blank
 t=t.replace("<w:t>%s</w:t>" % _old_full, '<w:t xml:space="preserve">%s %s</w:t>' % (EXECUTOR_FULL, _phone), 1)
 # меньше отступ между «На … от …» и адресатом

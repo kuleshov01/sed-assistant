@@ -66,7 +66,7 @@ except ImportError:  # standalone запуск из другой папки
 # --- автоопределение ID текущего пользователя по логину/паролю ---
 # SharePoint/EOS ID (SPUserID, напр. 17268) нужен для CAML-фильтров «мои задачи» и
 # personaltransfer-ссылок. Получаем через FieldsService.SearchUsersForField по логину:
-# фамилия берётся из логина (v.a.kuleshov -> "Кулешов"), точное совпадение — по Description.
+# фамилия берётся из логина (логин вида i.s.sidorov -> "Сидоров"), точное совпадение — по Description.
 # Результат кэшируется в ~/.sed-assistant/user.json. Ручной SED_USER_ID в .env перекрывает авто.
 _USER_ID_CACHE_FILE = os.path.join(os.path.expanduser("~"), ".sed-assistant", "user.json")
 _myself_cache = {}
@@ -97,7 +97,7 @@ def myself(force=False):
     """Текущий пользователь СЭД: {id, key, login, surname, source}.
 
     Источники по приоритету: SED_USER_ID из .env -> кэш ~/.sed-assistant/user.json ->
-    живой SearchUsersForField по логину (фамилия из логина, напр. v.a.kuleshov -> Кулешов).
+    живой SearchUsersForField по логину (фамилия из логина, напр. логин i.s.sidorov -> Сидоров).
     force=True — переспросить сервер. Бросает RuntimeError, если не нашлось.
     """
     if not force and _ENV_USER_ID:

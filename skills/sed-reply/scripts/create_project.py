@@ -4,7 +4,8 @@
 Запуск (СЭД доступен только НАПРЯМУЮ, без прокси):
   env -u HTTPS_PROXY -u HTTP_PROXY python3 -W ignore create_project.py \
       --section mincifr --title "О ..." --addressee "Кому, по письму" \
-      --signer "Снегирев:a.s.snegirev" [--annotation "..."] [--send]
+      --signer "Фамилия:логин" [--annotation "..."] [--send]
+  Дефолты --signer/--executor берутся из .env (SED_SIGNER/SED_EXECUTOR); без них — ошибка.
 Без --send — сухой прогон (только сводка). Отправлять только после «ок» пользователя.
 """
 import os, sys, json, copy, datetime, argparse, warnings
@@ -12,10 +13,7 @@ warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sed-api", "scripts"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sed_tasks as st
-try:
-    from sed_config import SED_SIGNER, SED_EXECUTOR
-except Exception:
-    SED_SIGNER, SED_EXECUTOR = "Снегирев:a.s.snegirev", "Кулешов:v.a.kuleshov"
+from sed_config import SED_SIGNER, SED_EXECUTOR, require
 
 SECTIONS = {
     "mincifr": dict(  # проверено: проект создаётся
@@ -38,10 +36,12 @@ ap.add_argument("--section", default="mincifr", choices=SECTIONS)
 ap.add_argument("--title", required=True)
 ap.add_argument("--addressee", required=True, help="внешний адресат текстом (AddresseeName)")
 ap.add_argument("--annotation", default="")
-ap.add_argument("--signer", default=SED_SIGNER, help="поиск:логин (дефолт SED_SIGNER из .env)")
-ap.add_argument("--executor", default=SED_EXECUTOR, help="поиск:логин (дефолт SED_EXECUTOR из .env)")
+ap.add_argument("--signer", default=SED_SIGNER, help='поиск:логин; дефолт — SED_SIGNER из .env')
+ap.add_argument("--executor", default=SED_EXECUTOR, help='поиск:логин; дефолт — SED_EXECUTOR из .env')
 ap.add_argument("--send", action="store_true")
 a = ap.parse_args()
+a.signer = require("SED_SIGNER/--signer", a.signer, 'формат "Фамилия:логин" подписанта')
+a.executor = require("SED_EXECUTOR/--executor", a.executor, 'формат "Фамилия:логин" исполнителя')
 C = SECTIONS[a.section]
 
 s = st._requests_session(); s.trust_env = False   # прокси 127.0.0.1:2081 ломает доступ к СЭД

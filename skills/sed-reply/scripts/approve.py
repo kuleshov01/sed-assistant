@@ -5,11 +5,10 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sed-api", "scripts"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sed_tasks as st
-try:
-    from sed_config import SED_APPROVE_STAGE1, SED_APPROVE_STAGE2, SED_APPROVE_DAYS, SED_APPROVE_LOCK
-except Exception:
-    SED_APPROVE_STAGE1, SED_APPROVE_STAGE2, SED_APPROVE_DAYS, SED_APPROVE_LOCK = \
-        "Брюханов|Руководитель учреждения,Арсеньев|Арсеньев", "Приемная Министерство цифрового", "1", "sequential"
+from sed_config import SED_APPROVE_STAGE1, SED_APPROVE_STAGE2, SED_APPROVE_DAYS, SED_APPROVE_LOCK, require
+SED_APPROVE_STAGE1 = require("SED_APPROVE_STAGE1", SED_APPROVE_STAGE1,
+                             'формат "Фамилия|подсказка,Фамилия|подсказка"')
+SED_APPROVE_STAGE2 = require("SED_APPROVE_STAGE2", SED_APPROVE_STAGE2)
 from playwright.sync_api import sync_playwright
 SEND="--send" in sys.argv
 U=sys.argv[1] if len(sys.argv)>1 and sys.argv[1].startswith("http") else "https://sed.admsakhalin.ru/Docs35/Draft35/Lists/ProjectRecord/DispForm.aspx?ID=39931"
