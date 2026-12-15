@@ -57,11 +57,97 @@ WEB_ID = "4b825f18-e28c-4704-aec3-63b190081d51"
 LIST_ID = "eacd2ab0-226d-4ffc-9052-22be599f530b"
 VIEW_ID = "dee74081-4f6f-4f07-bf37-a194b8df3c38"
 try:
-    from sed_config import SED_USER as USER, SED_PASS as PASS, SED_USER_ID as USER_ID, SED_CACHE_DIR as _CACHE_DIR_CFG
+    from sed_config import SED_USER as USER, SED_PASS as PASS, SED_USER_ID as _ENV_USER_ID, SED_CACHE_DIR as _CACHE_DIR_CFG
 except ImportError:  # standalone запуск из другой папки
     import sys as _sys
     _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from sed_config import SED_USER as USER, SED_PASS as PASS, SED_USER_ID as USER_ID, SED_CACHE_DIR as _CACHE_DIR_CFG
+    from sed_config import SED_USER as USER, SED_PASS as PASS, SED_USER_ID as _ENV_USER_ID, SED_CACHE_DIR as _CACHE_DIR_CFG
+
+# --- автоопределение ID текущего пользователя по логину/паролю ---
+# SharePoint/EOS ID (SPUserID, напр. 17268) нужен для CAML-фильтров «мои задачи» и
+# personaltransfer-ссылок. Получаем через FieldsService.SearchUsersForField по логину:
+# фамилия берётся из логина (v.a.kuleshov -> "Кулешов"), точное совпадение — по Description.
+# Результат кэшируется в ~/.sed-assistant/user.json. Ручной SED_USER_ID в .env перекрывает авто.
+_USER_ID_CACHE_FILE = os.path.join(os.path.expanduser("~"), ".sed-assistant", "user.json")
+_myself_cache = {}
+
+
+def _load_myself_cache():
+    global _myself_cache
+    if _myself_cache:
+        return _myself_cache
+    try:
+        _myself_cache = json.load(open(_USER_ID_CACHE_FILE, encoding="utf-8"))
+    except Exception:
+        _myself_cache = {}
+    return _myself_cache
+
+
+def _save_myself_cache(data):
+    global _myself_cache
+    _myself_cache = dict(data)
+    try:
+        os.makedirs(os.path.dirname(_USER_ID_CACHE_FILE), exist_ok=True)
+        json.dump(_myself_cache, open(_USER_ID_CACHE_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except Exception:
+        pass
+
+
+def myself(force=False):
+    """Текущий пользователь СЭД: {id, key, login, surname, source}.
+
+    Источники по приоритету: SED_USER_ID из .env -> кэш ~/.sed-assistant/user.json ->
+    живой SearchUsersForField по логину (фамилия из логина, напр. v.a.kuleshov -> Кулешов).
+    force=True — переспросить сервер. Бросает RuntimeError, если не нашлось.
+    """
+    if not force and _ENV_USER_ID:
+        return {"id": str(_ENV_USER_ID), "key": "", "login": USER, "surname": "", "source": "env"}
+    c = _load_myself_cache()
+    if not force and c.get("id") and c.get("login") == USER.split("\\")[-1]:
+        return c
+    login = USER.split("\\")[-1].strip()
+    surname = login.split(".")[-1].capitalize() if "." in login else login.capitalize()
+    hits = search_users(surname, prefer_login=login)
+    if not hits:
+        hits = search_users(login, prefer_login=login)
+    if not hits:
+        raise RuntimeError(f"myself: пользователь {USER!r} не найден через SearchUsersForField "
+                           f"(surname={surname!r}); задайте SED_USER_ID вручную в .env")
+    e = hits[0]
+    ed = e.get("EntityData") or {}
+    uid = str(ed.get("SPUserID") or "")
+    if not uid:
+        raise RuntimeError(f"myself: у {USER!r} нет SPUserID в ответе SearchUsersForField: {e!r}")
+    data = {"id": uid, "key": e.get("Key", ""), "login": login, "surname": surname, "source": "search"}
+    _save_myself_cache(data)
+    return data
+
+
+def search_users(key, prefer_login=None, web=None, list_id=None, field_id=None, session=None):
+    """SearchUsersForField на RM-User (web/list по умолчанию как в задачах).
+
+    prefer_login — оставить только сущности, чей Description содержит логин.
+    """
+    s = session or _requests_session()
+    payload = {
+        "webId": web or WEB_ID, "listId": list_id or LIST_ID,
+        "FieldId": field_id or "7e37b420-8357-4c38-9be0-7ede20ceb6cb",  # Executors
+        "key": key, "InfoSearch": None, "docGroup": 4374, "userSearchMode": 0,
+        "camlSearch": "", "camlSearchEmpty": "",
+    }
+    r = s.post(f"{SITE_URL}/_layouts/15/eos/FieldsService.asmx/SearchUsersForField", json=payload,
+               headers={"Content-Type": "application/json; charset=UTF-8",
+                        "X-Requested-With": "XMLHttpRequest", "Accept": "application/json"}, timeout=60)
+    r.raise_for_status()
+    out = r.json().get("d") or []
+    if prefer_login:
+        out = [e for e in out if prefer_login in (e.get("Description") or "")]
+    return out
+
+
+def user_id():
+    """SPUserID текущего пользователя (авто по логину, кэш)."""
+    return myself()["id"]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 ENDPOINT = f"{SITE_URL}/_layouts/15/eos/ListViewDataJSON.ashx"
 _last_card_html = None  # reused by _download_one_task to avoid double card fetch
@@ -99,7 +185,7 @@ def base_caml():
         f"<Eq><FieldRef ID='8da94021-6f83-4bae-b955-280aea0fae12' />"
         f"<Value Type='Text'>0</Value></Eq>"
         f"<Eq><FieldRef ID='200eaffd-0522-4603-8284-1ddad1f00950' />"
-        f"<Value Type='User'>{USER_ID}</Value></Eq>"
+        f"<Value Type='User'>{user_id()}</Value></Eq>"
         "</And>"
         "</Where>"
     )
@@ -119,7 +205,7 @@ def build_caml(state_id=None, task_type_id=None, open_only=False, closed_only=Fa
         f"<Eq><FieldRef ID='8da94021-6f83-4bae-b955-280aea0fae12' />"
         f"<Value Type='Text'>0</Value></Eq>"
         f"<Eq><FieldRef ID='200eaffd-0522-4603-8284-1ddad1f00950' />"
-        f"<Value Type='User'>{USER_ID}</Value></Eq>"
+        f"<Value Type='User'>{user_id()}</Value></Eq>"
         "</And>"
     )
 
@@ -283,7 +369,7 @@ def fetch_tab():
             "<Eq><FieldRef ID='8da94021-6f83-4bae-b955-280aea0fae12' />"
             "<Value Type='Text'>0</Value></Eq>"
             "<Eq><FieldRef ID='200eaffd-0522-4603-8284-1ddad1f00950' />"
-            "<Value Type='User'>{USER_ID}</Value></Eq>"
+            "<Value Type='User'>{user_id()}</Value></Eq>"
           "</And>"
           "<Or>"
             "<Eq><FieldRef Name='StateId' /><Value Type='Number'>100</Value></Eq>"
@@ -2351,6 +2437,11 @@ def main():
             print("ERROR: укажите номер или рег. номер задачи", file=sys.stderr)
             print("Формат: complete <номер|рег№> [--yes] [текст отчёта] [--date-fact DD.MM.YYYY HH:MM]", file=sys.stderr)
             sys.exit(1)
+    elif cmd == "whoami":
+        force = "--refresh" in sys.argv
+        me = myself(force=force)
+        print(f"ID: {me['id']} | login: {me.get('login','')} | surname: {me.get('surname','')} | source: {me.get('source','')} | key: {me.get('key','')}")
+        print(f"Кэш: {_USER_ID_CACHE_FILE}")
     elif cmd == "find":
         if len(sys.argv) > 2:
             cmd_search(" ".join(sys.argv[2:]))

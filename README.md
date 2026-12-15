@@ -22,11 +22,12 @@
 ## Быстрый старт
 
 ```bash
-cp .env.example .env   # SED_USER, SED_PASS, SED_USER_ID (+ OSTROVA_DB_PASS для ответов гражданам)
+cp .env.example .env   # только SED_USER и SED_PASS (+ OSTROVA_DB_PASS для ответов гражданам)
 chmod 600 .env
-
-# Зависимости Python: requests, requests-ntlm, PyMuPDF (pip3 install --user --break-system-packages ...)
-# macOS: brew install tesseract tesseract-lang poppler   (pdftotext / tesseract для OCR)
+pip3 install --user --break-system-packages -r requirements.txt   # requests[-ntlm], PyMuPDF, playwright...
+# macOS: brew install tesseract tesseract-lang poppler          # pdftotext / OCR (опционально)
+# ID пользователя в СЭД определяется автоматически по логину/паролю при первом живом вызове
+# (sed_tasks.py whoami; кэш ~/.sed-assistant/user.json; SED_USER_ID в .env — ручной override)
 
 cd skills/sed-api/scripts
 env -u HTTPS_PROXY -u HTTP_PROXY ./sed_tasks.sh tab        # живой список активных
@@ -53,8 +54,11 @@ env -u HTTPS_PROXY -u HTTP_PROXY python3 create_project.py \
 
 | Переменная | Назначение |
 |---|---|
-| `SED_USER`, `SED_PASS`, `SED_USER_ID` | NTLM-учётка СЭД (домен `ASO`), ID пользователя для CAML-фильтров «мои задачи» |
-| `SED_CACHE_DIR` | Локальный кэш писем/файлов (по умолчанию `~/workspace/sed`) |
+| `SED_USER`, `SED_PASS` | NTLM-учётка СЭД (домен `ASO`). ID пользователя (SPUserID) определяется автоматически по логину через `SearchUsersForField` (`sed_tasks.py whoami`), кэш — `~/.sed-assistant/user.json` |
+| `SED_USER_ID` | Ручной override ID (пусто = авто по логину) |
+| `SED_CACHE_DIR` | Локальный кэш писем/файлов (по умолчанию `<проект>/sed`) |
+| `SED_SIGNER` / `SED_EXECUTOR` / `SED_EXECUTOR_FULL` / `SED_EXECUTOR_PHONE` | Дефолты подписанта/исполнителя писем (`Фамилия:логин`, ФИО, телефон) |
+| `SED_APPROVE_*` | Этапы согласования: `SED_APPROVE_STAGE1` (`Фамилия\|подсказка,...`), `SED_APPROVE_STAGE2`, `SED_APPROVE_DAYS`, `SED_APPROVE_LOCK` (`sequential`/`parallel`) |
 | `OSTROVA_DB_PASS` | Пароль БД Острова.65 (`sakhalin_sc`) для скилла ответов гражданам |
 | `SED_ASSISTANT_ENV` | Явный путь к `.env`, если не в корне проекта |
 

@@ -20,6 +20,7 @@ description: Список входящих и активных задач СЭД
 | `sed_tasks.sh active` / `done` / `completed` | Открытые / завершённые (по `DateCompleted`, НЕ по StateId — в EOS StateId не обновляется) | API |
 | `sed_tasks.sh overdue` | Просроченные | API |
 | `sed_tasks.sh new` | Новые по категориям (7 запросов) | API |
+| `sed_tasks.sh whoami` | Кто я в СЭД: авто-ID по логину (SPUserID), кэш `~/.sed-assistant/user.json`; `--refresh` — переспросить сервер | API |
 | `sed_digest.py` | JSON-дайджест ВСЕХ активных из кэша: срок, тема, от кого, поручение, содержание, ссылка на карточку; сортировка по сроку. `--skip "рег.№,..."`, `--chars N` | мгновенно |
 
 ## Кэш

@@ -1,7 +1,7 @@
 #!/bin/bash
 # СЭД sync watchdog — запускает sync, сообщает если есть изменения ИЛИ ошибки
 # Используется в cron (every 30m), доставка: local
-cd /Users/v.a.kuleshov/workspace
+cd "${SED_CACHE_DIR:-$HOME/workspace/sed-assistant}" || exit 1
 
 LOGFILE="/tmp/sed_sync_watchdog.log"
 SCRIPT="${SED_TASKS_SH:-$HOME/workspace/sed-assistant/skills/sed-api/scripts/sed_tasks.sh}"

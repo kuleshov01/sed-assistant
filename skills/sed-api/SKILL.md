@@ -10,6 +10,7 @@ metadata:
 
 # СЭД (Система электронного документооборота)
 
+> **Авто-ID пользователя:** `SED_USER_ID` вручную не нужен — `sed_tasks.py whoami` определяет SPUserID по логину через `SearchUsersForField` (кэш `~/.sed-assistant/user.json`); в примерах ниже `${SED_USER_ID}` — это значение.
 > **Проект sed-assistant (2026-12-15):** секреты не в коде — `SED_USER` / `SED_PASS` / `SED_USER_ID` берутся из `.env` в корне проекта (`lib/sed_config.py`). В тексте ниже `${SED_PASS}` — плейсхолдер, подставлять из `.env`. Скрипты лежат в `skills/sed-api/scripts/`, кэш — `SED_CACHE_DIR` (`~/workspace/sed` по умолчанию). Быстрые сценарии: скиллы `sed-inbox` (список/кэш), `sed-digest` (выжимка), `sed-close` (закрытие), `sed-approval` (согласование).
 
 ---
@@ -442,7 +443,7 @@ CAML (все условия в один `<Where>`, вложенные `<And>` �
 <Where>
   <And>
     <Eq><FieldRef ID='8da94021-...' /><Value Type='Text'>0</Value></Eq>
-    <Eq><FieldRef ID='200eaffd-...' /><Value Type='User'>17268</Value></Eq>
+    <Eq><FieldRef ID='200eaffd-...' /><Value Type='User'>${SED_USER_ID}</Value></Eq>
     <Eq><FieldRef Name='StateId' /><Value Type='Number'>100</Value></Eq>
   </And>
 </Where>
@@ -466,7 +467,7 @@ CAML (все условия в один `<Where>`, вложенные `<And>` �
 - ListID: `eacd2ab0-226d-4ffc-9052-22be599f530b`
 - ViewID (Все задачи): `dee74081-4f6f-4f07-bf37-a194b8df3c38`
 - SiteUrl: `https://sed.admsakhalin.ru/RM-User`
-- userId: `17268`
+- userId: `${SED_USER_ID}`
 
 ## StateId / TaskTypeId
 
@@ -487,7 +488,7 @@ CAML (все условия в один `<Where>`, вложенные `<And>` �
 <Where>
   <And>
     <Eq><FieldRef ID='8da94021-...' /><Value Type='Text'>0</Value></Eq>
-    <Eq><FieldRef ID='200eaffd-...' /><Value Type='User'>17268</Value></Eq>
+    <Eq><FieldRef ID='200eaffd-...' /><Value Type='User'>${SED_USER_ID}</Value></Eq>
     <IsNull><FieldRef Name='DateCompleted' /></IsNull>
   </And>
 </Where>
@@ -525,7 +526,7 @@ CAML (все условия в один `<Where>`, вложенные `<And>` �
 - **URL:** `https://sed.admsakhalin.ru`
 - **Система:** EOS for SharePoint (ЭОС) на базе SharePoint 2013
 - **Пользователь:** `ASO\v.a.kuleshov` / `${SED_PASS}`
-- **userId:** `17268`
+- **userId:** `${SED_USER_ID}`
 
 ## Авторизация
 
@@ -607,13 +608,13 @@ SiteUrl={SiteUrl}&WebId={WebID}&ListId={ListID}&ViewId={ViewID}&Query={CAML}&Roo
     </Eq>
     <Eq>
       <FieldRef ID='200eaffd-0522-4603-8284-1ddad1f00950' />
-      <Value Type='User'>17268</Value>
+      <Value Type='User'>${SED_USER_ID}</Value>
     </Eq>
   </And>
 </Where>
 ```
 
-Где `17268` — userId пользователя.
+Где `${SED_USER_ID}` — userId пользователя.
 
 ### Ответ
 
@@ -659,7 +660,7 @@ bash scripts/sed_tasks.sh tab      # то же самое
   <And>
     <And>
       <Eq><FieldRef ID='8da94021-6f83-4bae-b955-280aea0fae12' /><Value Type='Text'>0</Value></Eq>
-      <Eq><FieldRef ID='200eaffd-0522-4603-8284-1ddad1f00950' /><Value Type='User'>17268</Value></Eq>
+      <Eq><FieldRef ID='200eaffd-0522-4603-8284-1ddad1f00950' /><Value Type='User'>${SED_USER_ID}</Value></Eq>
     </And>
     <Or>
       <Eq><FieldRef Name='StateId' /><Value Type='Number'>100</Value></Eq>
@@ -688,7 +689,7 @@ bash scripts/sed_tasks.sh tab      # то же самое
 <Where>
   <And>
     <Eq><FieldRef ID='8da94021-6f83-4bae-b955-280aea0fae12' /><Value Type='Text'>0</Value></Eq>
-    <Eq><FieldRef ID='200eaffd-0522-4603-8284-1ddad1f00950' /><Value Type='User'>17268</Value></Eq>
+    <Eq><FieldRef ID='200eaffd-0522-4603-8284-1ddad1f00950' /><Value Type='User'>${SED_USER_ID}</Value></Eq>
     <Eq><FieldRef Name='TaskTypeId' /><Value Type='Number'>33</Value></Eq>
     <Eq><FieldRef Name='StateId' /><Value Type='Number'>100</Value></Eq>
   </And>
@@ -1234,7 +1235,7 @@ Chromium (browser tool) **зависает** на NTLM challenge при нави
 - **ViewId:** `50daddc1-c43c-40d6-a5aa-00826c161cbe`
 - **SiteUrl:** `https://sed.admsakhalin.ru/RM-SK`
 - **DataSource:** `2` (БД EOS)
-- **Поле-фильтр для исполнителя:** `7e37b420-8357-4c38-9be0-7ede20ceb6cb` (тип User, значение `17268`)
+- **Поле-фильтр для исполнителя:** `7e37b420-8357-4c38-9be0-7ede20ceb6cb` (тип User, значение `${SED_USER_ID}`)
 - **Поле-фильтр статус:** `8da94021-6f83-4bae-b955-280aea0fae12` (тип Text, значение `0`)
 
 **CAML-запрос (я исполнитель, активные проекты):**
@@ -1242,7 +1243,7 @@ Chromium (browser tool) **зависает** на NTLM challenge при нави
 <Where>
   <And>
     <Eq><FieldRef ID='8da94021-6f83-4bae-b955-280aea0fae12' /><Value Type='Text'>0</Value></Eq>
-    <Eq><FieldRef ID='7e37b420-8357-4c38-9be0-7ede20ceb6cb' /><Value Type='User'>17268</Value></Eq>
+    <Eq><FieldRef ID='7e37b420-8357-4c38-9be0-7ede20ceb6cb' /><Value Type='User'>${SED_USER_ID}</Value></Eq>
   </And>
 </Where>
 ```

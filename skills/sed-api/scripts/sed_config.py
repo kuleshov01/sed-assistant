@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Единый конфиг СЭД: читает .env из корня проекта sed-assistant (или os.environ).
 
-Проект: sed-assistant. Секреты НЕ хранятся в коде: SED_USER / SED_PASS / SED_USER_ID,
-OSTROVA_DB_PASS задаются в .env (см. .env.example в корне репозитория).
+Проект: sed-assistant. Секреты НЕ хранятся в коде.
 
-Поиск .env: $SED_ASSISTANT_ENV, затем корень проекта (два уровня вверх от lib/ или scripts/),
+Позиционирование:
+  SED_USER / SED_PASS — NTLM-учётка СЭД (обязательны). Фамилия/имя для поиска
+  пользователей в FieldsService берутся из логина автоматически (см. sed_tasks.myself):
+  SED_USER_ID заполняется сам при первом живом вызове и кэшируется в ~/.sed-assistant/user.json.
+  SED_SIGNER / SED_EXECUTOR / SED_EXECUTOR_FULL / SED_EXECUTOR_PHONE — дефолты
+  персональных полей для писем (опции CLI их перекрывают).
+
+Поиск .env: $SED_ASSISTANT_ENV, затем корень проекта (по маркерам .env.example или skills/),
 затем ~/workspace/sed-assistant/.env.
 """
 import os
@@ -35,8 +41,30 @@ def _load_env_file():
 
 ENV_FILE = _load_env_file()
 
-SED_USER = os.environ.get("SED_USER", "")
-SED_PASS = os.environ.get("SED_PASS", "")
-SED_USER_ID = os.environ.get("SED_USER_ID", "")
-OSTROVA_DB_PASS = os.environ.get("OSTROVA_DB_PASS", "")
-SED_CACHE_DIR = os.environ.get("SED_CACHE_DIR", str(Path.home() / "workspace" / "sed"))
+
+def _env(name, default=""):
+    return os.environ.get(name, default)
+
+
+SED_USER = _env("SED_USER")
+SED_PASS = _env("SED_PASS")
+# ID пользователя в SharePoint/EOS: пусто = автораспознать по логину (sed_tasks.myself),
+# результат кэшируется в ~/.sed-assistant/user.json. Ручной SED_USER_ID в .env перекрывает всё.
+SED_USER_ID = _env("SED_USER_ID")
+# Кэш писем/файлов. По умолчанию — папка sed рядом с проектом sed-assistant; иначе ~/workspace/sed.
+_parents = Path(__file__).resolve().parents
+_PROJECT_ROOT = _parents[1] if len(_parents) > 1 else Path.home()
+_DEFAULT_CACHE = str(_PROJECT_ROOT / "sed") if (_PROJECT_ROOT / "skills").is_dir() else str(Path.home() / "workspace" / "sed")
+SED_CACHE_DIR = _env("SED_CACHE_DIR", _DEFAULT_CACHE)
+OSTROVA_DB_PASS = _env("OSTROVA_DB_PASS")
+
+# Персональные дефолты для писем (перекрываются опциями CLI / opts.json)
+SED_SIGNER = _env("SED_SIGNER", "Снегирев:a.s.snegirev")        # формат "Фамилия:логин"
+SED_EXECUTOR = _env("SED_EXECUTOR", "Кулешов:v.a.kuleshov")    # формат "Фамилия:логин"
+SED_EXECUTOR_FULL = _env("SED_EXECUTOR_FULL", "Кулешов Вячеслав Александрович")
+SED_EXECUTOR_PHONE = _env("SED_EXECUTOR_PHONE", "84242672172")
+# Согласование (approve.py): "Фамилия|подсказка,Фамилия|подсказка" — подсказка опциональна.
+SED_APPROVE_STAGE1 = _env("SED_APPROVE_STAGE1", "Брюханов|Руководитель учреждения,Арсеньев|Арсеньев")
+SED_APPROVE_STAGE2 = _env("SED_APPROVE_STAGE2", "Приемная Министерство цифрового")
+SED_APPROVE_DAYS = _env("SED_APPROVE_DAYS", "1")
+SED_APPROVE_LOCK = _env("SED_APPROVE_LOCK", "sequential")  # sequential | parallel

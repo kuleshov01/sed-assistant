@@ -1,0 +1,8 @@
+# Зависимости sed-assistant. Установка: pip3 install --user --break-system-packages -r requirements.txt
+# (или в venv). На Windows запускать в WSL/Git Bash.
+requests>=2.31
+requests-ntlm>=1.2
+urllib3>=2.0
+PyMuPDF>=1.24
+pytesseract>=0.3.13
+playwright>=1.45

@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-import re, sys, shutil, os, subprocess, json
-# Использование: fill_blank.py [opts.json] — ключи in_number,in_date,to_org,to_person,address,body_file,line,sz,space_after,gap
-# Без opts — прежние тестовые значения (пример Авроры).
+import re, sys, shutil, os, subprocess, json, zipfile
+# Использование: fill_blank.py [opts.json] — ключи in_number,in_date,to_org,to_person,address,body_file,
+#   executor_full,executor_phone,blank,line,sz,space_after,gap
+# Без opts — значения по умолчанию из .env (SED_EXECUTOR_FULL/PHONE) + тестовый пример Авроры.
+# Бланк: opts["blank"] или templates/blank-mincifr.docx рядом со скриптом (распаковывается в x/).
 _opts = {}
 _i = 1
 while _i < len(sys.argv) and sys.argv[_i].endswith(".json"):
@@ -11,7 +13,19 @@ SZ = str(_opts.get("sz", sys.argv[_i] if _i < len(sys.argv) else "28")); _i += 0
 SPACE_AFTER = str(_opts.get("space_after", sys.argv[_i] if _i < len(sys.argv) else "0")); _i += 0 if "space_after" in _opts else 1
 GAP = str(_opts.get("gap", sys.argv[_i] if _i < len(sys.argv) else "120"))
 base = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, base)
+try:
+    from sed_config import SED_EXECUTOR_FULL as _DEF_EXE_FULL, SED_EXECUTOR_PHONE as _DEF_EXE_PHONE
+except Exception:
+    _DEF_EXE_FULL, _DEF_EXE_PHONE = "Кулешов Вячеслав Александрович", "84242672172"
+EXECUTOR_FULL = _opts.get("executor_full", _DEF_EXE_FULL)
+EXECUTOR_PHONE = _opts.get("executor_phone", _DEF_EXE_PHONE)
+# бланк: opts.blank / templates/blank-mincifr.docx -> распаковать в x/ (если x/ уже есть — как раньше)
+_blank = _opts.get("blank") or os.path.join(base, "..", "templates", "blank-mincifr.docx")
 src = os.path.join(base, "x")
+if not os.path.isdir(src) and os.path.isfile(_blank):
+    os.makedirs(src, exist_ok=True)
+    zipfile.ZipFile(_blank).extractall(src)
 dst = os.path.join(base, "y")
 if os.path.exists(dst):
     shutil.rmtree(dst)
@@ -65,11 +79,16 @@ for pid in ("30919771", "402AE145", "30919775", "30919776", "30919777", "3091977
     t = t.replace(blk, nb)
 t = t.replace('<w:trHeight w:val="2250" />', '<w:trHeight w:val="1900" />')
 
-# исполнитель и телефон в одну строку
+# исполнитель и телефон в одну строку (ФИО/телефон — из opts или .env; в бланке ищем текущее ФИО)
 m4=re.search(r'<w:p w14:paraId="30919784"[^>]*>.*?</w:p>', t, re.S)
-ph=''.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>', m4.group(0)))
-t=t.replace(m4.group(0), "")
-t=t.replace("<w:t>Кулешов Вячеслав Александрович</w:t>", '<w:t xml:space="preserve">Кулешов Вячеслав Александрович %s</w:t>' % ph, 1)
+_ph_blank=''.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>', m4.group(0))) if m4 else ""
+if m4: t=t.replace(m4.group(0), "")
+# в шаблоне ФИО может быть любым: находим <w:t>ФИО</w:t> перед удалённым абзацем телефона — простой способ:
+# заменяем первое вхождение полного ФИО из бланка (regex: три слова заглавных подряд как <w:t>...</w:t>)
+_mname = re.search(r"<w:t[^>]*>([А-ЯЁ][а-яё]+ [А-ЯЁ][а-яё]+ [А-ЯЁ][а-яё]+)</w:t>", t)
+_old_full = _mname.group(1) if _mname else "Кулешов Вячеслав Александрович"
+_phone = EXECUTOR_PHONE or _ph_blank
+t=t.replace("<w:t>%s</w:t>" % _old_full, '<w:t xml:space="preserve">%s %s</w:t>' % (EXECUTOR_FULL, _phone), 1)
 # меньше отступ между «На … от …» и адресатом
 m5=re.search(r'<w:p w14:paraId="3091976E"[^>]*>.*?</w:p>', t, re.S)
 b5=m5.group(0); assert "<w:r>" not in b5

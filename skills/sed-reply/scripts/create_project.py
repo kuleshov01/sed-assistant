@@ -10,7 +10,12 @@
 import os, sys, json, copy, datetime, argparse, warnings
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sed-api", "scripts"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sed_tasks as st
+try:
+    from sed_config import SED_SIGNER, SED_EXECUTOR
+except Exception:
+    SED_SIGNER, SED_EXECUTOR = "Снегирев:a.s.snegirev", "Кулешов:v.a.kuleshov"
 
 SECTIONS = {
     "mincifr": dict(  # проверено: проект создаётся
@@ -33,8 +38,8 @@ ap.add_argument("--section", default="mincifr", choices=SECTIONS)
 ap.add_argument("--title", required=True)
 ap.add_argument("--addressee", required=True, help="внешний адресат текстом (AddresseeName)")
 ap.add_argument("--annotation", default="")
-ap.add_argument("--signer", default="Снегирев:a.s.snegirev", help="поиск:логин")
-ap.add_argument("--executor", default="Кулешов:v.a.kuleshov")
+ap.add_argument("--signer", default=SED_SIGNER, help="поиск:логин (дефолт SED_SIGNER из .env)")
+ap.add_argument("--executor", default=SED_EXECUTOR, help="поиск:логин (дефолт SED_EXECUTOR из .env)")
 ap.add_argument("--send", action="store_true")
 a = ap.parse_args()
 C = SECTIONS[a.section]
